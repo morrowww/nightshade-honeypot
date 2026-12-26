@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NIGHTSHADE-HONEYPOT // Matrix Deception Radar</title>
+  <style>
+    :root { --bg:#020504; --panel:rgba(4,12,8,0.92); --border:#0d4a2e; --neon:#00ff78; --cyan:#00f0ff; --red:#ff4066; --dim:#6c9c82; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:#d8ffe8; font-family:"SF Mono",Menlo,monospace; padding:24px; }
+    canvas#rain { position:fixed; inset:0; z-index:0; opacity:0.2; pointer-events:none; }
+    .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; }
+    header, .panel { border:1px solid var(--border); background:var(--panel); padding:16px 20px; margin-bottom:16px; }
+    h1 { color:var(--neon); font-size:19px; letter-spacing:2px; }
+    h2 { color:var(--cyan); font-size:12px; letter-spacing:1.4px; margin-bottom:10px; border-bottom:1px solid #09301e; padding-bottom:6px; }
+    .item { border-left:3px solid var(--red); background:rgba(255,64,102,0.06); padding:9px 12px; margin-bottom:8px; font-size:12px; }
+    .canary { border-left:3px solid var(--cyan); background:rgba(0,240,255,0.04); padding:8px 12px; margin-bottom:8px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+  <div class="wrap">
+    <header>
+      <h1>NIGHTSHADE-HONEYPOT // DECEPTION &amp; CANARY RADAR</h1>
+      <div style="color:var(--cyan);font-size:11px;margin-top:5px;">HMAC-WATERMARKED HONEYTOKENS · DECOY SERVICE TRIPWIRE TELEMETRY</div>
+    </header>
+    <div class="panel"><h2>[01] ACTIVE WATERMARKED CANARIES</h2><div id="canaries"></div></div>
+    <div class="panel"><h2>[02] LIVE DECOY TRIPWIRE FEED</h2><div id="trips"></div></div>
+  </div>
+  <script>
+    const c=document.getElementById('rain'),ctx=c.getContext('2d'),g='01NS#$'; let d=[];
+    function rs(){c.width=innerWidth;c.height=innerHeight;d=Array(Math.floor(c.width/18)).fill(1);} addEventListener('resize',rs); rs();
+    setInterval(()=>{ctx.fillStyle='rgba(2,5,4,0.09)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#00ff78';ctx.font='13px monospace';
+      d.forEach((y,i)=>{ctx.fillText(g[Math.floor(Math.random()*g.length)],i*18,y*18); if(y*18>c.height&&Math.random()>0.975)d[i]=0; d[i]++;});},50);
+    fetch('/api/radar').then(r=>r.json()).then(s=>{
+      document.getElementById('canaries').innerHTML=s.active_canaries.map(x=>`<div class="canary"><strong>${x.token_id}</strong> [${x.kind}] · ${x.decoy_path} · HMAC: <code>${x.watermark_hmac}</code></div>`).join('');
+      document.getElementById('trips').innerHTML=s.trip_events.map(t=>`<div class="item"><strong>[${t.event_id} · RISK ${t.risk_score}/100]</strong> ${t.decoy_service} (${t.tactic_category}) ← ${t.source_ip}<div style="color:var(--dim);margin-top:4px;">${t.summary}</div></div>`).join('');
+    });
+  </script>
+</body>
+</html>
